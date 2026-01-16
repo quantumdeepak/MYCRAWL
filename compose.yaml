@@ -116,6 +116,9 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    user: "999:999"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
     networks:
       - backend
     command: rabbitmq-server
@@ -172,3 +175,6 @@ services:
 networks:
   backend:
     driver: bridge
+
+volumes:
+  rabbitmq-data:
