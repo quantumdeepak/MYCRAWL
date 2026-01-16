@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MyCrawl Local Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="site-header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title">MyCrawl Local Studio</div>
+            <div class="brand-subtitle">Crawl, scrape, and shape data for your agents</div>
+          </div>
+        </div>
+        <div class="header-meta">
+          <div class="meta-block">
+            <span class="meta-label">Local API</span>
+            <span class="meta-value" id="configBase">Loading...</span>
+          </div>
+          <div class="meta-block">
+            <span class="meta-label">Version</span>
+            <span class="meta-value" id="configVersion">v1</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel-form">
+          <div class="panel-header">
+            <h2>New job</h2>
+            <p>Point to a site, choose depth, and pick the output you want.</p>
+          </div>
+
+          <form id="crawl-form" class="form-grid">
+            <div class="field-group">
+              <label>Mode</label>
+              <div class="radio-row">
+                <label class="radio-pill">
+                  <input type="radio" name="mode" value="crawl" checked />
+                  <span>Crawl site</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="mode" value="scrape" />
+                  <span>Scrape single page</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="url">Target URL</label>
+              <input id="url" name="url" type="url" placeholder="https://example.com" required />
+            </div>
+
+            <div class="field-group field-row" data-mode="crawl">
+              <div>
+                <label for="depth">Max depth</label>
+                <input id="depth" name="maxDepth" type="number" min="1" max="25" value="4" />
+              </div>
+              <div>
+                <label for="limit">Page limit</label>
+                <input id="limit" name="limit" type="number" min="1" max="2000" value="200" />
+              </div>
+            </div>
+
+            <div class="field-group" data-mode="crawl">
+              <label>Path rules</label>
+              <div class="field-row">
+                <input id="includePaths" name="includePaths" type="text" placeholder="Include paths, comma separated" />
+                <input id="excludePaths" name="excludePaths" type="text" placeholder="Exclude paths, comma separated" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Formats</label>
+              <div class="checkbox-grid">
+                <label class="check-item">
+                  <input type="checkbox" name="formats" value="markdown" checked />
+                  <span>Markdown</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="formats" value="html" />
+                  <span>HTML</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="formats" value="links" />
+                  <span>Links</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="formats" value="json" />
+                  <span>JSON extract</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="toggle">
+                <input type="checkbox" id="structuredToggle" />
+                <span>Use structured extraction</span>
+              </label>
+              <div class="structured-panel" id="structuredPanel">
+                <label for="prompt">Extraction prompt</label>
+                <textarea id="prompt" name="prompt" rows="3" placeholder="Extract key facts, summaries, or any schema fields."></textarea>
+                <label for="schema">JSON schema (optional)</label>
+                <textarea id="schema" name="schema" rows="4" placeholder='{"type":"object","properties":{"title":{"type":"string"}}}'></textarea>
+              </div>
+            </div>
+
+            <div class="field-group field-row" data-mode="crawl">
+              <label class="toggle">
+                <input type="checkbox" id="crawlEntireDomain" />
+                <span>Crawl entire domain</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="allowSubdomains" />
+                <span>Allow subdomains</span>
+              </label>
+            </div>
+
+            <div class="field-group field-row" data-mode="crawl">
+              <label class="toggle">
+                <input type="checkbox" id="allowExternalLinks" />
+                <span>Allow external links</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="ignoreRobotsTxt" />
+                <span>Ignore robots.txt</span>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="primary">Start job</button>
+              <button type="button" id="resetBtn" class="ghost">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel panel-results">
+          <div class="panel-header">
+            <h2>Results</h2>
+            <p>Live crawl status and normalized bundle for agent pipelines.</p>
+          </div>
+
+          <div class="status-bar">
+            <div>
+              <div class="meta-label">Status</div>
+              <div class="status-text" id="statusText">Idle</div>
+            </div>
+            <div class="status-metrics">
+              <div class="metric">
+                <span class="meta-label">Completed</span>
+                <span class="metric-value" id="completedCount">0</span>
+              </div>
+              <div class="metric">
+                <span class="meta-label">Total</span>
+                <span class="metric-value" id="totalCount">0</span>
+              </div>
+            </div>
+            <div class="status-actions">
+              <button class="ghost" id="downloadBtn" disabled>Download bundle</button>
+            </div>
+          </div>
+
+          <div class="results-body">
+            <aside class="results-list" id="resultsList">
+              <div class="empty-state">No documents yet. Run a job to see results.</div>
+            </aside>
+            <section class="results-detail">
+              <div class="tabs" id="tabBar">
+                <button class="tab active" data-tab="markdown">Markdown</button>
+                <button class="tab" data-tab="json">JSON</button>
+                <button class="tab" data-tab="html">HTML</button>
+                <button class="tab" data-tab="links">Links</button>
+                <button class="tab" data-tab="metadata">Metadata</button>
+              </div>
+              <pre class="result-view" id="resultContent">Run a crawl or scrape to preview content.</pre>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div>Powered by the MyCrawl stack running locally.</div>
+        <div>Output bundles are ready for multi-agent pipelines.</div>
+      </footer>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
